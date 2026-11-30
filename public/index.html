@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Sistema de Gestión CI/CD</title>
+  <style>
+    body { font-family: sans-serif; margin: 40px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+    th, td { border: 1px solid #ccc; padding: 8px; text-align: left; }
+  </style>
+</head>
+<body>
+  <h1>Sistema de Gestión CI/CD</h1>
+  <h2>Administración de Usuarios</h2>
+  <form id="userForm">
+    <input type="text" id="nombre" placeholder="Nombre" required />
+    <input type="email" id="email" placeholder="Email" required />
+    <button type="submit" id="btnGuardar">Guardar Usuario</button>
+  </form>
+  <table id="tablaUsuarios">
+    <thead>
+      <tr><th>ID</th><th>Nombre</th><th>Email</th></tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+
+  <script>
+    async function cargarUsuarios() {
+      const res = await fetch('/api/usuarios');
+      const data = await res.json();
+      const tbody = document.querySelector('#tablaUsuarios tbody');
+      tbody.innerHTML = data.map(u => `<tr><td>${u.id}</td><td>${u.nombre}</td><td>${u.email}</td></tr>`).join('');
+    }
+
+    document.getElementById('userForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const nombre = document.getElementById('nombre').value;
+      const email = document.getElementById('email').value;
+      await fetch('/api/usuarios', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ nombre, email })
+      });
+      document.getElementById('nombre').value = '';
+      document.getElementById('email').value = '';
+      cargarUsuarios();
+    });
+
+    cargarUsuarios();
+  </script>
+</body>
+</html>
