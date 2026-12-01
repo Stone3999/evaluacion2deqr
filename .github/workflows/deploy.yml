@@ -66,6 +66,7 @@ jobs:
           key: ${{ secrets.EC2_SSH_KEY }}
           envs: OPENOBSERVE_URL,OPENOBSERVE_AUTH,DEPLOY_BRANCH
           script: |
+            set -e
             if [ ! -d "/home/ubuntu/app" ]; then
               git clone --branch "$DEPLOY_BRANCH" https://github.com/Stone3999/evaluacion2deqr.git /home/ubuntu/app
             fi
@@ -74,6 +75,16 @@ jobs:
             git checkout "$DEPLOY_BRANCH"
             git pull --ff-only origin "$DEPLOY_BRANCH"
             docker compose up -d --build
+            for attempt in $(seq 1 15); do
+              if curl --fail --silent http://127.0.0.1:3000/api/health >/dev/null; then
+                echo "Application health check passed"
+                exit 0
+              fi
+              sleep 2
+            done
+            docker compose ps -a
+            docker compose logs --tail=100 app
+            exit 1
         env:
           OPENOBSERVE_URL: ${{ secrets.OPENOBSERVE_URL }}
           OPENOBSERVE_AUTH: ${{ secrets.OPENOBSERVE_AUTH }}
