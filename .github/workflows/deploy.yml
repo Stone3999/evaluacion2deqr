@@ -53,7 +53,10 @@ jobs:
           username: ubuntu
           key: ${{ secrets.EC2_SSH_KEY }}
           script: |
-            cd /home/ubuntu/app || exit 1
+            if [ ! -d "/home/ubuntu/app" ]; then
+              git clone https://github.com/Stone3999/evaluacion2deqr.git /home/ubuntu/app
+            fi
+            cd /home/ubuntu/app
             git pull origin main
             docker compose up -d --build
 
@@ -65,7 +68,7 @@ jobs:
             -H "Authorization: Basic YWRtaW5AYWRtaW4uY29tOkFkbWluUGFzc3dvcmQxMjMh" \
             -d "{\"event\": \"deployment_success\", \"commit\": \"${{ github.sha }}\", \"environment\": \"production\"}"
 
-        - name: Provision OpenObserve Dashboard
+      - name: Provision OpenObserve Dashboard
         if: success()
         run: |
           curl -s -X POST "http://77.112.21.53:5080/api/default/dashboards" \
