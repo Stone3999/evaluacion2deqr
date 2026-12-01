@@ -1,178 +1,108 @@
 {
-  "version": 8,
+  "version": 1,
   "dashboardId": "",
   "title": "Peticiones HTTP de usuarios",
   "description": "Tráfico recibido por la aplicación: volumen, métodos, códigos HTTP y bitácora.",
   "role": "",
   "owner": "",
-  "created": "2026-11-30T00:00:00Z",
-  "defaultDatetimeDuration": {
-    "type": "relative",
-    "relativeTimePeriod": "24h"
-  },
-  "tabs": [
+  "panels": [
     {
-      "tabId": "overview",
-      "name": "Tráfico y logs",
-      "panels": [
-        {
-          "id": "http_request_total",
-          "type": "metric",
-          "title": "Peticiones registradas",
-          "description": "Incluye peticiones API y recursos HTTP de la aplicación.",
-          "queryType": "sql",
-          "queries": [
-            {
-              "query": "SELECT COUNT(*) AS value FROM http_requests",
-              "customQuery": true,
-              "fields": {
-                "stream": "http_requests",
-                "stream_type": "logs",
-                "x": [],
-                "y": [],
-                "z": [],
-                "filter": {
-                  "filterType": "group",
-                  "logicalOperator": "AND",
-                  "conditions": []
-                }
-              },
-              "config": {}
-            }
-          ],
-          "config": {
-            "show_legends": false,
-            "legends_position": "bottom"
-          },
-          "layout": { "x": 0, "y": 0, "w": 48, "h": 8, "i": 0 }
-        },
-        {
-          "id": "http_request_timeline",
-          "type": "line",
-          "title": "Peticiones en el tiempo",
-          "description": "",
-          "queryType": "sql",
-          "queries": [
-            {
-              "query": "SELECT histogram(_timestamp) AS x, COUNT(*) AS y FROM http_requests GROUP BY x ORDER BY x",
-              "customQuery": true,
-              "fields": {
-                "stream": "http_requests",
-                "stream_type": "logs",
-                "x": [],
-                "y": [],
-                "z": [],
-                "filter": {
-                  "filterType": "group",
-                  "logicalOperator": "AND",
-                  "conditions": []
-                }
-              },
-              "config": {}
-            }
-          ],
-          "config": {
-            "show_legends": false,
-            "legends_position": "bottom"
-          },
-          "layout": { "x": 48, "y": 0, "w": 144, "h": 16, "i": 1 }
-        },
-        {
-          "id": "http_request_methods",
-          "type": "bar",
-          "title": "Peticiones por método",
-          "description": "",
-          "queryType": "sql",
-          "queries": [
-            {
-              "query": "SELECT method AS x, COUNT(*) AS y FROM http_requests GROUP BY x ORDER BY y DESC",
-              "customQuery": true,
-              "fields": {
-                "stream": "http_requests",
-                "stream_type": "logs",
-                "x": [],
-                "y": [],
-                "z": [],
-                "filter": {
-                  "filterType": "group",
-                  "logicalOperator": "AND",
-                  "conditions": []
-                }
-              },
-              "config": {}
-            }
-          ],
-          "config": {
-            "show_legends": false,
-            "legends_position": "bottom"
-          },
-          "layout": { "x": 0, "y": 16, "w": 96, "h": 16, "i": 2 }
-        },
-        {
-          "id": "http_request_status",
-          "type": "pie",
-          "title": "Respuestas por código HTTP",
-          "description": "",
-          "queryType": "sql",
-          "queries": [
-            {
-              "query": "SELECT status_code AS x, COUNT(*) AS y FROM http_requests GROUP BY x ORDER BY y DESC",
-              "customQuery": true,
-              "fields": {
-                "stream": "http_requests",
-                "stream_type": "logs",
-                "x": [],
-                "y": [],
-                "z": [],
-                "filter": {
-                  "filterType": "group",
-                  "logicalOperator": "AND",
-                  "conditions": []
-                }
-              },
-              "config": {}
-            }
-          ],
-          "config": {
-            "show_legends": true,
-            "legends_position": "bottom"
-          },
-          "layout": { "x": 96, "y": 16, "w": 96, "h": 16, "i": 3 }
-        },
-        {
-          "id": "http_request_log",
-          "type": "table",
-          "title": "Log de peticiones recientes",
-          "description": "Método, ruta, tipo de petición, estado y duración en milisegundos.",
-          "queryType": "sql",
-          "queries": [
-            {
-              "query": "SELECT _timestamp, request_type, method, route, status_code, duration_ms FROM http_requests ORDER BY _timestamp DESC LIMIT 100",
-              "customQuery": true,
-              "fields": {
-                "stream": "http_requests",
-                "stream_type": "logs",
-                "x": [],
-                "y": [],
-                "z": [],
-                "filter": {
-                  "filterType": "group",
-                  "logicalOperator": "AND",
-                  "conditions": []
-                }
-              },
-              "config": {}
-            }
-          ],
-          "config": {
-            "show_legends": false,
-            "legends_position": "bottom",
-            "table_pagination": true,
-            "table_pagination_rows_per_page": 25
-          },
-          "layout": { "x": 0, "y": 32, "w": 192, "h": 18, "i": 4 }
-        }
-      ]
+      "id": "http_request_timeline",
+      "type": "line",
+      "fields": {
+        "stream": "http_requests",
+        "stream_type": "logs",
+        "x": [
+          { "label": "Tiempo", "alias": "x", "column": "x", "color": null, "aggregationFunction": null }
+        ],
+        "y": [
+          { "label": "Peticiones", "alias": "y", "column": "y", "color": null, "aggregationFunction": null }
+        ],
+        "filter": []
+      },
+      "config": {
+        "title": "Peticiones en el tiempo",
+        "description": "",
+        "show_legends": false,
+        "legends_position": "bottom"
+      },
+      "query": "SELECT histogram(_timestamp) AS \"x\", COUNT(*) AS \"y\" FROM \"http_requests\" GROUP BY \"x\" ORDER BY \"x\"",
+      "queryType": "sql",
+      "customQuery": true
+    },
+    {
+      "id": "http_request_methods",
+      "type": "bar",
+      "fields": {
+        "stream": "http_requests",
+        "stream_type": "logs",
+        "x": [
+          { "label": "Método", "alias": "x", "column": "x", "color": null, "aggregationFunction": null }
+        ],
+        "y": [
+          { "label": "Peticiones", "alias": "y", "column": "y", "color": null, "aggregationFunction": null }
+        ],
+        "filter": []
+      },
+      "config": {
+        "title": "Peticiones por método",
+        "description": "",
+        "show_legends": false,
+        "legends_position": "bottom"
+      },
+      "query": "SELECT method AS \"x\", COUNT(*) AS \"y\" FROM \"http_requests\" GROUP BY \"x\" ORDER BY \"y\" DESC",
+      "queryType": "sql",
+      "customQuery": true
+    },
+    {
+      "id": "http_request_status",
+      "type": "pie",
+      "fields": {
+        "stream": "http_requests",
+        "stream_type": "logs",
+        "x": [
+          { "label": "Código HTTP", "alias": "x", "column": "x", "color": null, "aggregationFunction": null }
+        ],
+        "y": [
+          { "label": "Peticiones", "alias": "y", "column": "y", "color": null, "aggregationFunction": null }
+        ],
+        "filter": []
+      },
+      "config": {
+        "title": "Respuestas por código HTTP",
+        "description": "",
+        "show_legends": true,
+        "legends_position": "bottom"
+      },
+      "query": "SELECT status_code AS \"x\", COUNT(*) AS \"y\" FROM \"http_requests\" GROUP BY \"x\" ORDER BY \"y\" DESC",
+      "queryType": "sql",
+      "customQuery": true
+    },
+    {
+      "id": "http_request_log",
+      "type": "table",
+      "fields": {
+        "stream": "http_requests",
+        "stream_type": "logs",
+        "x": [],
+        "y": [],
+        "filter": []
+      },
+      "config": {
+        "title": "Log de peticiones recientes",
+        "description": "Método, ruta, tipo de petición, estado y duración en milisegundos.",
+        "show_legends": false,
+        "legends_position": "bottom"
+      },
+      "query": "SELECT _timestamp, request_type, method, route, status_code, duration_ms FROM \"http_requests\" ORDER BY _timestamp DESC LIMIT 100",
+      "queryType": "sql",
+      "customQuery": true
     }
+  ],
+  "layouts": [
+    { "x": 0, "y": 0, "w": 6, "h": 10, "i": 0, "panelId": "http_request_timeline", "static": false },
+    { "x": 6, "y": 0, "w": 6, "h": 10, "i": 1, "panelId": "http_request_methods", "static": false },
+    { "x": 0, "y": 10, "w": 6, "h": 10, "i": 2, "panelId": "http_request_status", "static": false },
+    { "x": 0, "y": 20, "w": 12, "h": 14, "i": 3, "panelId": "http_request_log", "static": false }
   ]
 }

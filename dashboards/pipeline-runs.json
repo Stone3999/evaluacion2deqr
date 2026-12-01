@@ -1,178 +1,108 @@
 {
-  "version": 8,
+  "version": 1,
   "dashboardId": "",
   "title": "Commits y pipelines CI/CD",
   "description": "Estado, etapas y commits procesados por los workflows de GitHub Actions.",
   "role": "",
   "owner": "",
-  "created": "2026-11-30T00:00:00Z",
-  "defaultDatetimeDuration": {
-    "type": "relative",
-    "relativeTimePeriod": "7d"
-  },
-  "tabs": [
+  "panels": [
     {
-      "tabId": "overview",
-      "name": "Ejecuciones",
-      "panels": [
-        {
-          "id": "pipeline_total",
-          "type": "metric",
-          "title": "Etapas reportadas",
-          "description": "Cada fila representa una etapa de test o despliegue.",
-          "queryType": "sql",
-          "queries": [
-            {
-              "query": "SELECT COUNT(*) AS value FROM pipeline_events",
-              "customQuery": true,
-              "fields": {
-                "stream": "pipeline_events",
-                "stream_type": "logs",
-                "x": [],
-                "y": [],
-                "z": [],
-                "filter": {
-                  "filterType": "group",
-                  "logicalOperator": "AND",
-                  "conditions": []
-                }
-              },
-              "config": {}
-            }
-          ],
-          "config": {
-            "show_legends": false,
-            "legends_position": "bottom"
-          },
-          "layout": { "x": 0, "y": 0, "w": 48, "h": 8, "i": 0 }
-        },
-        {
-          "id": "pipeline_timeline",
-          "type": "line",
-          "title": "Etapas ejecutadas en el tiempo",
-          "description": "",
-          "queryType": "sql",
-          "queries": [
-            {
-              "query": "SELECT histogram(_timestamp) AS x, COUNT(*) AS y FROM pipeline_events GROUP BY x ORDER BY x",
-              "customQuery": true,
-              "fields": {
-                "stream": "pipeline_events",
-                "stream_type": "logs",
-                "x": [],
-                "y": [],
-                "z": [],
-                "filter": {
-                  "filterType": "group",
-                  "logicalOperator": "AND",
-                  "conditions": []
-                }
-              },
-              "config": {}
-            }
-          ],
-          "config": {
-            "show_legends": false,
-            "legends_position": "bottom"
-          },
-          "layout": { "x": 48, "y": 0, "w": 144, "h": 16, "i": 1 }
-        },
-        {
-          "id": "pipeline_by_stage",
-          "type": "bar",
-          "title": "Ejecuciones por etapa",
-          "description": "",
-          "queryType": "sql",
-          "queries": [
-            {
-              "query": "SELECT stage AS x, COUNT(*) AS y FROM pipeline_events GROUP BY x ORDER BY y DESC",
-              "customQuery": true,
-              "fields": {
-                "stream": "pipeline_events",
-                "stream_type": "logs",
-                "x": [],
-                "y": [],
-                "z": [],
-                "filter": {
-                  "filterType": "group",
-                  "logicalOperator": "AND",
-                  "conditions": []
-                }
-              },
-              "config": {}
-            }
-          ],
-          "config": {
-            "show_legends": false,
-            "legends_position": "bottom"
-          },
-          "layout": { "x": 0, "y": 16, "w": 96, "h": 16, "i": 2 }
-        },
-        {
-          "id": "pipeline_by_status",
-          "type": "pie",
-          "title": "Resultados por estado",
-          "description": "",
-          "queryType": "sql",
-          "queries": [
-            {
-              "query": "SELECT status AS x, COUNT(*) AS y FROM pipeline_events GROUP BY x ORDER BY y DESC",
-              "customQuery": true,
-              "fields": {
-                "stream": "pipeline_events",
-                "stream_type": "logs",
-                "x": [],
-                "y": [],
-                "z": [],
-                "filter": {
-                  "filterType": "group",
-                  "logicalOperator": "AND",
-                  "conditions": []
-                }
-              },
-              "config": {}
-            }
-          ],
-          "config": {
-            "show_legends": true,
-            "legends_position": "bottom"
-          },
-          "layout": { "x": 96, "y": 16, "w": 96, "h": 16, "i": 3 }
-        },
-        {
-          "id": "pipeline_event_log",
-          "type": "table",
-          "title": "Commits y log de ejecuciones",
-          "description": "Historial reciente de etapas, commits y autores.",
-          "queryType": "sql",
-          "queries": [
-            {
-              "query": "SELECT _timestamp, run_number, short_commit, commit, commit_message, branch, author, stage, status, duration_seconds FROM pipeline_events ORDER BY _timestamp DESC LIMIT 100",
-              "customQuery": true,
-              "fields": {
-                "stream": "pipeline_events",
-                "stream_type": "logs",
-                "x": [],
-                "y": [],
-                "z": [],
-                "filter": {
-                  "filterType": "group",
-                  "logicalOperator": "AND",
-                  "conditions": []
-                }
-              },
-              "config": {}
-            }
-          ],
-          "config": {
-            "show_legends": false,
-            "legends_position": "bottom",
-            "table_pagination": true,
-            "table_pagination_rows_per_page": 25
-          },
-          "layout": { "x": 0, "y": 32, "w": 192, "h": 18, "i": 4 }
-        }
-      ]
+      "id": "pipeline_timeline",
+      "type": "line",
+      "fields": {
+        "stream": "pipeline_events",
+        "stream_type": "logs",
+        "x": [
+          { "label": "Tiempo", "alias": "x", "column": "x", "color": null, "aggregationFunction": null }
+        ],
+        "y": [
+          { "label": "Ejecuciones", "alias": "y", "column": "y", "color": null, "aggregationFunction": null }
+        ],
+        "filter": []
+      },
+      "config": {
+        "title": "Etapas ejecutadas en el tiempo",
+        "description": "",
+        "show_legends": false,
+        "legends_position": "bottom"
+      },
+      "query": "SELECT histogram(_timestamp) AS \"x\", COUNT(*) AS \"y\" FROM \"pipeline_events\" GROUP BY \"x\" ORDER BY \"x\"",
+      "queryType": "sql",
+      "customQuery": true
+    },
+    {
+      "id": "pipeline_by_stage",
+      "type": "bar",
+      "fields": {
+        "stream": "pipeline_events",
+        "stream_type": "logs",
+        "x": [
+          { "label": "Etapa", "alias": "x", "column": "x", "color": null, "aggregationFunction": null }
+        ],
+        "y": [
+          { "label": "Ejecuciones", "alias": "y", "column": "y", "color": null, "aggregationFunction": null }
+        ],
+        "filter": []
+      },
+      "config": {
+        "title": "Ejecuciones por etapa",
+        "description": "",
+        "show_legends": false,
+        "legends_position": "bottom"
+      },
+      "query": "SELECT stage AS \"x\", COUNT(*) AS \"y\" FROM \"pipeline_events\" GROUP BY \"x\" ORDER BY \"y\" DESC",
+      "queryType": "sql",
+      "customQuery": true
+    },
+    {
+      "id": "pipeline_by_status",
+      "type": "pie",
+      "fields": {
+        "stream": "pipeline_events",
+        "stream_type": "logs",
+        "x": [
+          { "label": "Estado", "alias": "x", "column": "x", "color": null, "aggregationFunction": null }
+        ],
+        "y": [
+          { "label": "Ejecuciones", "alias": "y", "column": "y", "color": null, "aggregationFunction": null }
+        ],
+        "filter": []
+      },
+      "config": {
+        "title": "Resultados por estado",
+        "description": "",
+        "show_legends": true,
+        "legends_position": "bottom"
+      },
+      "query": "SELECT status AS \"x\", COUNT(*) AS \"y\" FROM \"pipeline_events\" GROUP BY \"x\" ORDER BY \"y\" DESC",
+      "queryType": "sql",
+      "customQuery": true
+    },
+    {
+      "id": "pipeline_event_log",
+      "type": "table",
+      "fields": {
+        "stream": "pipeline_events",
+        "stream_type": "logs",
+        "x": [],
+        "y": [],
+        "filter": []
+      },
+      "config": {
+        "title": "Commits y log de ejecuciones",
+        "description": "Historial reciente de etapas, commits y autores.",
+        "show_legends": false,
+        "legends_position": "bottom"
+      },
+      "query": "SELECT _timestamp, run_number, short_commit, commit, commit_message, branch, author, stage, status, duration_seconds FROM \"pipeline_events\" ORDER BY _timestamp DESC LIMIT 100",
+      "queryType": "sql",
+      "customQuery": true
     }
+  ],
+  "layouts": [
+    { "x": 0, "y": 0, "w": 6, "h": 10, "i": 0, "panelId": "pipeline_timeline", "static": false },
+    { "x": 6, "y": 0, "w": 6, "h": 10, "i": 1, "panelId": "pipeline_by_stage", "static": false },
+    { "x": 0, "y": 10, "w": 6, "h": 10, "i": 2, "panelId": "pipeline_by_status", "static": false },
+    { "x": 0, "y": 20, "w": 12, "h": 14, "i": 3, "panelId": "pipeline_event_log", "static": false }
   ]
 }
