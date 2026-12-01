@@ -5,3 +5,6 @@ services:
     ports:
       - "3000:3000"
     restart: always
+    environment:
+      OPENOBSERVE_URL: ${OPENOBSERVE_URL:-}
+      OPENOBSERVE_AUTH: ${OPENOBSERVE_AUTH:-}

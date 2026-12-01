@@ -1,8 +1,49 @@
 require('./tracing');
 const express = require('express');
 const sqlite3 = require('sqlite3').verbose();
+const { performance } = require('node:perf_hooks');
 const app = express();
 const port = process.env.PORT || 3000;
+const openObserveUrl = process.env.OPENOBSERVE_URL?.replace(/\/+$/, '');
+const openObserveAuth = process.env.OPENOBSERVE_AUTH;
+
+if (openObserveUrl && openObserveAuth) {
+  const requestLogUrl = `${openObserveUrl}/api/default/http_requests/_json`;
+  const authorization = `Basic ${Buffer.from(openObserveAuth).toString('base64')}`;
+
+  app.use((req, res, next) => {
+    const startedAt = performance.now();
+    res.on('finish', () => {
+      const requestLog = {
+        _timestamp: new Date().toISOString(),
+        service: 'crud-cicd-app',
+        request_type: req.path.startsWith('/api/') ? 'api' : 'web',
+        method: req.method,
+        route: req.route ? `${req.baseUrl}${req.route.path}` : req.path,
+        status_code: res.statusCode,
+        duration_ms: Math.round(performance.now() - startedAt),
+      };
+
+      fetch(requestLogUrl, {
+        method: 'POST',
+        headers: {
+          Authorization: authorization,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify([requestLog]),
+      }).then((response) => {
+        if (!response.ok) {
+          throw new Error(`OpenObserve returned HTTP ${response.status}`);
+        }
+      }).catch((error) => {
+        console.error(`[observability] Failed to send HTTP request log: ${error.message}`);
+      });
+    });
+    next();
+  });
+} else {
+  console.info('[observability] HTTP request logs disabled; configure OPENOBSERVE_URL and OPENOBSERVE_AUTH');
+}
 
 app.use(express.json());
 app.use(express.static('public'));

@@ -11,6 +11,9 @@ jobs:
       - name: Checkout repo
         uses: actions/checkout@v3
 
+      - name: Mark test job start
+        run: echo "TESTS_STARTED_AT=$(date -u +%s)" >> "$GITHUB_ENV"
+
       - name: Setup Node.js
         uses: actions/setup-node@v3
         with:
@@ -27,14 +30,16 @@ jobs:
         run: npx playwright test
         continue-on-error: true
 
-      - name: Report Test Results to OpenObserve
+      - name: Report test result to OpenObserve
         if: always()
+        env:
+          OPENOBSERVE_URL: ${{ secrets.OPENOBSERVE_URL }}
+          OPENOBSERVE_AUTH: ${{ secrets.OPENOBSERVE_AUTH }}
+          PIPELINE_STAGE: tests
+          PIPELINE_STATUS: ${{ steps.playwright.outcome || 'failure' }}
+          COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
         run: |
-          STATUS="${{ steps.playwright.outcome }}"
-          curl -X POST "http://77.112.21.53:5080/api/default/default/_json" \
-            -H "Content-Type: application/json" \
-            -H "Authorization: Basic YWRtaW5AYWRtaW4uY29tOkFkbWluUGFzc3dvcmQxMjMh" \
-            -d "{\"event\": \"pipeline_execution\", \"commit\": \"${{ github.sha }}\", \"branch\": \"${{ github.ref_name }}\", \"author\": \"${{ github.actor }}\", \"status\": \"$STATUS\"}"
+          node scripts/report-pipeline-event.js
 
       - name: Block Deployment if Tests Failed
         if: steps.playwright.outcome != 'success'
@@ -46,32 +51,49 @@ jobs:
     needs: test-and-notify
     runs-on: ubuntu-latest
     steps:
+      - name: Checkout repo
+        uses: actions/checkout@v3
+
+      - name: Mark deploy job start
+        run: echo "DEPLOY_STARTED_AT=$(date -u +%s)" >> "$GITHUB_ENV"
+
       - name: SSH Deploy to EC2
+        id: deploy
         uses: appleboy/ssh-action@v0.1.10
         with:
           host: 77.112.21.53
           username: ubuntu
           key: ${{ secrets.EC2_SSH_KEY }}
+          envs: OPENOBSERVE_URL,OPENOBSERVE_AUTH,DEPLOY_BRANCH
           script: |
             if [ ! -d "/home/ubuntu/app" ]; then
-              git clone https://github.com/Stone3999/evaluacion2deqr.git /home/ubuntu/app
+              git clone --branch "$DEPLOY_BRANCH" https://github.com/Stone3999/evaluacion2deqr.git /home/ubuntu/app
             fi
             cd /home/ubuntu/app
-            git pull origin main
+            git fetch origin "$DEPLOY_BRANCH"
+            git checkout "$DEPLOY_BRANCH"
+            git pull --ff-only origin "$DEPLOY_BRANCH"
             docker compose up -d --build
+        env:
+          OPENOBSERVE_URL: ${{ secrets.OPENOBSERVE_URL }}
+          OPENOBSERVE_AUTH: ${{ secrets.OPENOBSERVE_AUTH }}
+          DEPLOY_BRANCH: ${{ github.ref_name }}
 
-      - name: Report Successful Deploy to OpenObserve
-        if: success()
+      - name: Report deploy result to OpenObserve
+        if: always()
+        env:
+          OPENOBSERVE_URL: ${{ secrets.OPENOBSERVE_URL }}
+          OPENOBSERVE_AUTH: ${{ secrets.OPENOBSERVE_AUTH }}
+          PIPELINE_STAGE: deploy
+          PIPELINE_STATUS: ${{ steps.deploy.outcome || 'failure' }}
+          COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
         run: |
-          curl -X POST "http://77.112.21.53:5080/api/default/default/_json" \
-            -H "Content-Type: application/json" \
-            -H "Authorization: Basic YWRtaW5AYWRtaW4uY29tOkFkbWluUGFzc3dvcmQxMjMh" \
-            -d "{\"event\": \"deployment_success\", \"commit\": \"${{ github.sha }}\", \"environment\": \"production\"}"
+          node scripts/report-pipeline-event.js
 
       - name: Provision OpenObserve Dashboard
         if: success()
+        env:
+          OPENOBSERVE_URL: ${{ secrets.OPENOBSERVE_URL }}
+          OPENOBSERVE_AUTH: ${{ secrets.OPENOBSERVE_AUTH }}
         run: |
-          curl -s -X POST "http://77.112.21.53:5080/api/default/dashboards" \
-            -H "Content-Type: application/json" \
-            -H "Authorization: Basic YWRtaW5AYWRtaW4uY29tOkFkbWluUGFzc3dvcmQxMjMh" \
-            -d @dashboards/dashboard.json
+          bash scripts/init-dashboard.sh

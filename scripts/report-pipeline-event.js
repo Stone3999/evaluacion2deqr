@@ -1,0 +1,51 @@
+const stage = process.env.PIPELINE_STAGE;
+const status = process.env.PIPELINE_STATUS;
+const observeUrl = process.env.OPENOBSERVE_URL?.replace(/\/+$/, '');
+const observeAuth = process.env.OPENOBSERVE_AUTH;
+
+async function report() {
+  if (!stage || !status) {
+    throw new Error('PIPELINE_STAGE and PIPELINE_STATUS are required');
+  }
+  if (!observeUrl || !observeAuth) {
+    throw new Error('Set the OPENOBSERVE_URL and OPENOBSERVE_AUTH GitHub secrets');
+  }
+
+  const startedAt = Number(process.env[`${stage.toUpperCase()}_STARTED_AT`]);
+  const durationSeconds = Number.isFinite(startedAt)
+    ? Math.max(0, Math.round(Date.now() / 1000 - startedAt))
+    : null;
+  const event = {
+    _timestamp: new Date().toISOString(),
+    event: 'pipeline_stage',
+    repository: process.env.GITHUB_REPOSITORY,
+    workflow: process.env.GITHUB_WORKFLOW,
+    run_id: process.env.GITHUB_RUN_ID,
+    run_number: Number(process.env.GITHUB_RUN_NUMBER),
+    stage,
+    status,
+    commit: process.env.GITHUB_SHA,
+    short_commit: process.env.GITHUB_SHA?.slice(0, 7),
+    commit_message: process.env.COMMIT_MESSAGE || '',
+    branch: process.env.GITHUB_REF_NAME,
+    author: process.env.GITHUB_ACTOR,
+    duration_seconds: durationSeconds,
+  };
+  const response = await fetch(`${observeUrl}/api/default/pipeline_events/_json`, {
+    method: 'POST',
+    headers: {
+      Authorization: `Basic ${Buffer.from(observeAuth).toString('base64')}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify([event]),
+  });
+  const responseBody = await response.text();
+  if (!response.ok) {
+    throw new Error(`OpenObserve rejected pipeline event (${response.status}): ${responseBody}`);
+  }
+}
+
+report().catch((error) => {
+  console.error(error.message);
+  process.exitCode = 1;
+});

@@ -1,14 +1,37 @@
-#!/bin/bash
-# Script para aprovisionar el dashboard automáticamente vía API REST
+#!/usr/bin/env bash
+set -euo pipefail
 
-OPENOBSERVE_URL="http://77.112.21.53:5080"
-AUTH_HEADER="Basic YWRtaW5AYWRtaW4uY29tOkFkbWluUGFzc3dvcmQxMjMh"
+: "${OPENOBSERVE_URL:?Set the OPENOBSERVE_URL environment variable}"
+: "${OPENOBSERVE_AUTH:?Set OPENOBSERVE_AUTH to the OpenObserve username:password}"
 
-echo "Provisionando Dashboard en OpenObserve..."
+command -v curl >/dev/null
+command -v jq >/dev/null
 
-curl -s -X POST "${OPENOBSERVE_URL}/api/default/dashboards" \
-  -H "Content-Type: application/json" \
-  -H "Authorization: ${AUTH_HEADER}" \
-  -d @dashboards/dashboard.json
+api_url="${OPENOBSERVE_URL%/}/api/default/dashboards"
+dashboard_list="$(curl --fail-with-body --silent --show-error \
+  --user "$OPENOBSERVE_AUTH" "$api_url?folder=default")"
 
-echo "Dashboard registrado exitosamente."
+for dashboard_file in dashboards/pipeline-runs.json dashboards/http-requests.json; do
+  title="$(jq -er '.title' "$dashboard_file")"
+  existing="$(jq -r --arg title "$title" \
+    '[.dashboards[]? | select(.title == $title)] | first // empty | [.dashboard_id, .hash] | @tsv' \
+    <<<"$dashboard_list")"
+
+  if [[ -n "$existing" ]]; then
+    IFS=$'\t' read -r dashboard_id dashboard_hash <<<"$existing"
+    payload="$(jq --arg id "$dashboard_id" '.dashboardId = $id' "$dashboard_file")"
+    curl --fail-with-body --silent --show-error --user "$OPENOBSERVE_AUTH" \
+      --request PUT \
+      --header "Content-Type: application/json" \
+      --data "$payload" \
+      "$api_url/$dashboard_id?folder=default&hash=$dashboard_hash" >/dev/null
+    echo "Updated dashboard: $title"
+  else
+    curl --fail-with-body --silent --show-error --user "$OPENOBSERVE_AUTH" \
+      --request POST \
+      --header "Content-Type: application/json" \
+      --data-binary "@$dashboard_file" \
+      "$api_url?folder=default" >/dev/null
+    echo "Created dashboard: $title"
+  fi
+done

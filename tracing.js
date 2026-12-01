@@ -1,29 +1,26 @@
 const { NodeSDK } = require('@opentelemetry/sdk-node');
 const { getNodeAutoInstrumentations } = require('@opentelemetry/auto-instrumentations-node');
 const { OTLPTraceExporter } = require('@opentelemetry/exporter-trace-otlp-http');
-const { OTLPLogExporter } = require('@opentelemetry/exporter-logs-otlp-http');
 const { Resource } = require('@opentelemetry/resources');
 const { SEMRESATTRS_SERVICE_NAME } = require('@opentelemetry/semantic-conventions');
 
-const EC2_IP = '77.112.21.53';
+const openObserveUrl = process.env.OPENOBSERVE_URL?.replace(/\/+$/, '');
+const openObserveAuth = process.env.OPENOBSERVE_AUTH;
 
-const sdk = new NodeSDK({
-  resource: new Resource({
-    [SEMRESATTRS_SERVICE_NAME]: 'crud-cicd-app',
-  }),
-  traceExporter: new OTLPTraceExporter({
-    url: `http://${EC2_IP}:5080/api/default/v1/traces`,
-    headers: {
-      Authorization: 'Basic YWRtaW5AYWRtaW4uY29tOkFkbWluUGFzc3dvcmQxMjMh',
-    },
-  }),
-  logRecordProcessor: new OTLPLogExporter({
-    url: `http://${EC2_IP}:5080/api/default/v1/logs`,
-    headers: {
-      Authorization: 'Basic YWRtaW5AYWRtaW4uY29tOkFkbWluUGFzc3dvcmQxMjMh',
-    },
-  }),
-  instrumentations: [getNodeAutoInstrumentations()],
-});
+if (openObserveUrl && openObserveAuth) {
+  const authorization = `Basic ${Buffer.from(openObserveAuth).toString('base64')}`;
+  const sdk = new NodeSDK({
+    resource: new Resource({
+      [SEMRESATTRS_SERVICE_NAME]: 'crud-cicd-app',
+    }),
+    traceExporter: new OTLPTraceExporter({
+      url: `${openObserveUrl}/api/default/v1/traces`,
+      headers: { Authorization: authorization },
+    }),
+    instrumentations: [getNodeAutoInstrumentations()],
+  });
 
-sdk.start();
+  sdk.start();
+} else {
+  console.info('[observability] Tracing disabled; configure OPENOBSERVE_URL and OPENOBSERVE_AUTH');
+}

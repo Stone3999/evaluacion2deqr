@@ -1,1 +1,29 @@
-"# evaluacion2deqr" 
+# evaluacion2deqr
+
+## Observabilidad
+
+La aplicación envía trazas y logs de peticiones HTTP a OpenObserve. Configura estas variables
+antes de iniciar el contenedor; `OPENOBSERVE_URL` debe ser la URL base de la instancia:
+
+```powershell
+$env:OPENOBSERVE_URL = "https://openobserve.example.com"
+$env:OPENOBSERVE_AUTH = "usuario@ejemplo.com:contraseña"
+docker compose up -d --build
+```
+
+Los logs HTTP registran fecha, tipo de petición, método, ruta, código de respuesta y duración.
+No se guardan cuerpos de petición ni direcciones IP.
+
+El workflow de GitHub Actions necesita estos **repository secrets**:
+
+- `OPENOBSERVE_URL`: URL base de OpenObserve (usa HTTPS).
+- `OPENOBSERVE_AUTH`: `usuario:contraseña` de OpenObserve, sin el prefijo `Basic`.
+- `EC2_SSH_KEY`: llave privada que ya utiliza el despliegue a EC2.
+
+Después de un despliegue, Actions crea o actualiza los dashboards **Commits y pipelines CI/CD**
+y **Peticiones HTTP de usuarios** en la carpeta `default`. Los eventos se guardan en los streams
+`pipeline_events` y `http_requests`.
+
+Rota las credenciales de OpenObserve que se hayan expuesto anteriormente en el repositorio y
+guarda la nueva credencial únicamente como secreto; eliminarla del código actual no la borra del
+historial de Git.
