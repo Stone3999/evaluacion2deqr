@@ -94,7 +94,7 @@
         "show_legends": false,
         "legends_position": "bottom"
       },
-      "query": "SELECT _timestamp, run_number, short_commit, commit, commit_message, branch, author, stage, status, duration_seconds FROM \"pipeline_events\" ORDER BY _timestamp DESC LIMIT 100",
+      "query": "SELECT \"_timestamp\", \"run_number\", \"short_commit\", \"commit\", \"commit_message\", \"branch\", \"author\", \"stage\", \"status\", \"duration_seconds\" FROM \"pipeline_events\" ORDER BY \"_timestamp\" DESC LIMIT 100",
       "queryType": "sql",
       "customQuery": true
     }

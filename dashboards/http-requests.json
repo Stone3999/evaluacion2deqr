@@ -94,7 +94,7 @@
         "show_legends": false,
         "legends_position": "bottom"
       },
-      "query": "SELECT _timestamp, request_type, method, route, status_code, duration_ms FROM \"http_requests\" ORDER BY _timestamp DESC LIMIT 100",
+      "query": "SELECT \"_timestamp\", \"request_type\", \"method\", \"route\", \"status_code\", \"duration_ms\" FROM \"http_requests\" ORDER BY \"_timestamp\" DESC LIMIT 100",
       "queryType": "sql",
       "customQuery": true
     }
