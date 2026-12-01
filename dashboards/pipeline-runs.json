@@ -84,7 +84,18 @@
       "fields": {
         "stream": "pipeline_events",
         "stream_type": "logs",
-        "x": [],
+        "x": [
+          { "label": "Fecha", "alias": "_timestamp", "column": "_timestamp", "color": null, "aggregationFunction": null },
+          { "label": "Ejecución", "alias": "run_number", "column": "run_number", "color": null, "aggregationFunction": null },
+          { "label": "Commit corto", "alias": "short_commit", "column": "short_commit", "color": null, "aggregationFunction": null },
+          { "label": "Commit", "alias": "commit", "column": "commit", "color": null, "aggregationFunction": null },
+          { "label": "Mensaje", "alias": "commit_message", "column": "commit_message", "color": null, "aggregationFunction": null },
+          { "label": "Rama", "alias": "branch", "column": "branch", "color": null, "aggregationFunction": null },
+          { "label": "Autor", "alias": "author", "column": "author", "color": null, "aggregationFunction": null },
+          { "label": "Etapa", "alias": "stage", "column": "stage", "color": null, "aggregationFunction": null },
+          { "label": "Estado", "alias": "status", "column": "status", "color": null, "aggregationFunction": null },
+          { "label": "Duración (s)", "alias": "duration_seconds", "column": "duration_seconds", "color": null, "aggregationFunction": null }
+        ],
         "y": [],
         "filter": []
       },

@@ -84,7 +84,14 @@
       "fields": {
         "stream": "http_requests",
         "stream_type": "logs",
-        "x": [],
+        "x": [
+          { "label": "Fecha", "alias": "_timestamp", "column": "_timestamp", "color": null, "aggregationFunction": null },
+          { "label": "Tipo", "alias": "request_type", "column": "request_type", "color": null, "aggregationFunction": null },
+          { "label": "Método", "alias": "method", "column": "method", "color": null, "aggregationFunction": null },
+          { "label": "Ruta", "alias": "route", "column": "route", "color": null, "aggregationFunction": null },
+          { "label": "Estado HTTP", "alias": "status_code", "column": "status_code", "color": null, "aggregationFunction": null },
+          { "label": "Duración (ms)", "alias": "duration_ms", "column": "duration_ms", "color": null, "aggregationFunction": null }
+        ],
         "y": [],
         "filter": []
       },
