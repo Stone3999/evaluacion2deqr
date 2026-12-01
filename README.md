@@ -14,11 +14,14 @@ docker compose up -d --build
 Los logs HTTP registran fecha, tipo de petición, método, ruta, código de respuesta y duración.
 No se guardan cuerpos de petición ni direcciones IP.
 
-El workflow de GitHub Actions necesita estos **repository secrets**:
+Para habilitar la observabilidad en GitHub Actions, configura estos **repository secrets**:
 
 - `OPENOBSERVE_URL`: URL base de OpenObserve (usa HTTPS).
 - `OPENOBSERVE_AUTH`: `usuario:contraseña` de OpenObserve, sin el prefijo `Basic`.
 - `EC2_SSH_KEY`: llave privada que ya utiliza el despliegue a EC2.
+
+Si faltan los secretos de OpenObserve, las pruebas y el despliegue siguen, pero no se envían
+eventos ni se crean/actualizan los dashboards.
 
 Después de un despliegue, Actions crea o actualiza los dashboards **Commits y pipelines CI/CD**
 y **Peticiones HTTP de usuarios** en la carpeta `default`. Los eventos se guardan en los streams

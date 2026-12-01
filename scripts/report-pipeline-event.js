@@ -8,7 +8,8 @@ async function report() {
     throw new Error('PIPELINE_STAGE and PIPELINE_STATUS are required');
   }
   if (!observeUrl || !observeAuth) {
-    throw new Error('Set the OPENOBSERVE_URL and OPENOBSERVE_AUTH GitHub secrets');
+    console.warn('::warning::OpenObserve reporting skipped; configure OPENOBSERVE_URL and OPENOBSERVE_AUTH repository secrets.');
+    return;
   }
 
   const startedAt = Number(process.env[`${stage.toUpperCase()}_STARTED_AT`]);

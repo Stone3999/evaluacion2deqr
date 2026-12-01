@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-: "${OPENOBSERVE_URL:?Set the OPENOBSERVE_URL environment variable}"
-: "${OPENOBSERVE_AUTH:?Set OPENOBSERVE_AUTH to the OpenObserve username:password}"
+if [[ -z "${OPENOBSERVE_URL:-}" || -z "${OPENOBSERVE_AUTH:-}" ]]; then
+  echo "::warning::Dashboard provisioning skipped; configure OPENOBSERVE_URL and OPENOBSERVE_AUTH repository secrets."
+  exit 0
+fi
 
 command -v curl >/dev/null
 command -v jq >/dev/null
