@@ -1,0 +1,30 @@
+{
+  "title": "CRUD ULTRAPRO - Observabilidad Global",
+  "description": "Monitoreo de Infraestructura EC2, Trazas de API y Logs del Pipeline",
+  "role": "",
+  "owner": "admin@admin.com",
+  "panels": [
+    {
+      "id": "panel_cpu",
+      "title": "Uso de CPU (EC2)",
+      "type": "area",
+      "queries": [
+        {
+          "stream": "host_metrics",
+          "query": "SELECT avg(cpu_usage) FROM host_metrics GROUP BY time(5s)"
+        }
+      ]
+    },
+    {
+      "id": "panel_http_status",
+      "title": "Respuestas HTTP por StatusCode",
+      "type": "bar",
+      "queries": [
+        {
+          "stream": "default",
+          "query": "SELECT count(*) FROM default GROUP BY status_code"
+        }
+      ]
+    }
+  ]
+}

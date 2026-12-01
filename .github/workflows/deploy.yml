@@ -64,3 +64,11 @@ jobs:
             -H "Content-Type: application/json" \
             -H "Authorization: Basic YWRtaW5AYWRtaW4uY29tOkFkbWluUGFzc3dvcmQxMjMh" \
             -d "{\"event\": \"deployment_success\", \"commit\": \"${{ github.sha }}\", \"environment\": \"production\"}"
+
+        - name: Provision OpenObserve Dashboard
+        if: success()
+        run: |
+          curl -s -X POST "http://77.112.21.53:5080/api/default/dashboards" \
+            -H "Content-Type: application/json" \
+            -H "Authorization: Basic YWRtaW5AYWRtaW4uY29tOkFkbWluUGFzc3dvcmQxMjMh" \
+            -d @dashboards/dashboard.json
