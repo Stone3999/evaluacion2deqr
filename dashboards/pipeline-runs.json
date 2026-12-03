@@ -130,7 +130,7 @@
       },
       "config": {
         "title": "Detalle de pipelines fallidos",
-        "description": "Pasos que fallaron y motivo capturado desde Playwright o el despliegue.",
+        "description": "Errores de Playwright y resumen de fallos de despliegue; revisa GitHub Actions para los logs completos.",
         "show_legends": false,
         "legends_position": "bottom"
       },

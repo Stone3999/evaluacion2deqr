@@ -74,30 +74,29 @@ jobs:
           host: 77.112.21.53
           username: ubuntu
           key: ${{ secrets.EC2_SSH_KEY }}
-          capture_stdout: true
           envs: OPENOBSERVE_URL,OPENOBSERVE_AUTH,DEPLOY_BRANCH
           script: |
             set -e
             if [ ! -d "/home/ubuntu/app" ]; then
               if ! git clone --branch "$DEPLOY_BRANCH" https://github.com/Stone3999/evaluacion2deqr.git /home/ubuntu/app; then
                 echo "FAILURE_REASON: Could not clone the deployment branch from GitHub."
-                exit 0
+                exit 1
               fi
             fi
             cd /home/ubuntu/app
             if ! git fetch origin "$DEPLOY_BRANCH"; then
               echo "FAILURE_REASON: Could not fetch the deployment branch from GitHub."
-              exit 0
+              exit 1
             fi
             if ! git checkout "$DEPLOY_BRANCH" || ! git pull --ff-only origin "$DEPLOY_BRANCH"; then
               echo "FAILURE_REASON: Could not update the EC2 checkout to the deployment branch."
-              exit 0
+              exit 1
             fi
             if ! docker compose --profile ec2-metrics up -d --build; then
               echo "FAILURE_REASON: Docker Compose could not build or start the application and EC2 metrics agent."
               docker compose ps -a || true
               docker compose logs --tail=100 app ec2-metrics || true
-              exit 0
+              exit 1
             fi
             for attempt in $(seq 1 15); do
               if curl --fail --silent http://127.0.0.1:3000/api/health >/dev/null; then
@@ -109,27 +108,11 @@ jobs:
             echo "FAILURE_REASON: The CRUD health check failed after 30 seconds; container logs follow."
             docker compose ps -a || true
             docker compose logs --tail=100 app ec2-metrics || true
-            exit 0
+            exit 1
         env:
           OPENOBSERVE_URL: ${{ secrets.OPENOBSERVE_URL }}
           OPENOBSERVE_AUTH: ${{ secrets.OPENOBSERVE_AUTH }}
           DEPLOY_BRANCH: ${{ github.ref_name }}
-
-      - name: Verify EC2 deployment
-        id: deploy_result
-        if: always()
-        env:
-          DEPLOY_ACTION_OUTCOME: ${{ steps.deploy.outcome }}
-          DEPLOY_OUTPUT: ${{ steps.deploy.outputs.stdout }}
-        run: |
-          failure_reason="$(printf '%s\n' "$DEPLOY_OUTPUT" | sed -n 's/^FAILURE_REASON: //p' | tail -n 1)"
-          if [ "$DEPLOY_ACTION_OUTCOME" != "success" ]; then
-            failure_reason="${failure_reason:-SSH connection or remote execution failed before the EC2 deploy script reported a reason; inspect the SSH Deploy logs.}"
-          fi
-          if [ -n "$failure_reason" ]; then
-            printf 'PIPELINE_FAILURE_REASON=%s\n' "$failure_reason" >> "$GITHUB_ENV"
-            exit 1
-          fi
 
       - name: Report deploy result to OpenObserve
         if: always()
@@ -137,9 +120,9 @@ jobs:
           OPENOBSERVE_URL: ${{ secrets.OPENOBSERVE_URL }}
           OPENOBSERVE_AUTH: ${{ secrets.OPENOBSERVE_AUTH }}
           PIPELINE_STAGE: deploy
-          PIPELINE_STATUS: ${{ steps.deploy_result.outcome || 'failure' }}
-          PIPELINE_FAILURE_STEP: ${{ steps.deploy_result.outcome == 'failure' && 'SSH Deploy to EC2' || '' }}
-          PIPELINE_FAILURE_REASON: ${{ env.PIPELINE_FAILURE_REASON }}
+          PIPELINE_STATUS: ${{ steps.deploy.outcome || 'failure' }}
+          PIPELINE_FAILURE_STEP: ${{ steps.deploy.outcome == 'failure' && 'SSH Deploy to EC2' || '' }}
+          PIPELINE_FAILURE_REASON: ${{ steps.deploy.outcome == 'failure' && 'EC2 deploy failed; see SSH Deploy logs for FAILURE_REASON and container output.' || '' }}
           COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
         run: |
           node scripts/report-pipeline-event.js

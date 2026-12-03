@@ -29,9 +29,9 @@ eventos se guardan en los streams `pipeline_events`, `http_requests` y `ec2_metr
 
 El dashboard **Recursos del servidor EC2** recibe muestras del CPU y la memoria RAM
 del host donde corre el CRUD cada 30 segundos; sus registros se guardan en `ec2_metrics`.
-El dashboard de pipelines también guarda el paso que falló y el motivo capturado de
-Playwright o del despliegue. En errores de conexión SSH, revisa el log de esa etapa
-en GitHub Actions para obtener el detalle disponible.
+El dashboard de pipelines también guarda el paso que falló y los errores específicos
+de Playwright. Para fallos del despliegue, muestra un resumen; los mensajes exactos y
+los logs del contenedor están en el paso SSH del workflow de GitHub Actions.
 
 Rota las credenciales de OpenObserve que se hayan expuesto anteriormente en el repositorio y
 guarda la nueva credencial únicamente como secreto; eliminarla del código actual no la borra del
