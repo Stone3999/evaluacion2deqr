@@ -94,6 +94,8 @@
           { "label": "Autor", "alias": "author", "column": "author", "color": null, "aggregationFunction": null },
           { "label": "Etapa", "alias": "stage", "column": "stage", "color": null, "aggregationFunction": null },
           { "label": "Estado", "alias": "status", "column": "status", "color": null, "aggregationFunction": null },
+          { "label": "Paso fallido", "alias": "failure_step", "column": "failure_step", "color": null, "aggregationFunction": null },
+          { "label": "Motivo del fallo", "alias": "failure_reason", "column": "failure_reason", "color": null, "aggregationFunction": null },
           { "label": "Duración (s)", "alias": "duration_seconds", "column": "duration_seconds", "color": null, "aggregationFunction": null }
         ],
         "y": [],
@@ -105,7 +107,34 @@
         "show_legends": false,
         "legends_position": "bottom"
       },
-      "query": "SELECT \"_timestamp\", \"run_number\", \"short_commit\", \"commit\", \"commit_message\", \"branch\", \"author\", \"stage\", \"status\", \"duration_seconds\" FROM \"pipeline_events\" ORDER BY \"_timestamp\" DESC LIMIT 100",
+      "query": "SELECT \"_timestamp\", \"run_number\", \"short_commit\", \"commit\", \"commit_message\", \"branch\", \"author\", \"stage\", \"status\", \"failure_step\", \"failure_reason\", \"duration_seconds\" FROM \"pipeline_events\" ORDER BY \"_timestamp\" DESC LIMIT 100",
+      "queryType": "sql",
+      "customQuery": true
+    },
+    {
+      "id": "pipeline_failure_log",
+      "type": "table",
+      "fields": {
+        "stream": "pipeline_events",
+        "stream_type": "logs",
+        "x": [
+          { "label": "Fecha", "alias": "_timestamp", "column": "_timestamp", "color": null, "aggregationFunction": null },
+          { "label": "Ejecución", "alias": "run_number", "column": "run_number", "color": null, "aggregationFunction": null },
+          { "label": "Etapa", "alias": "stage", "column": "stage", "color": null, "aggregationFunction": null },
+          { "label": "Paso fallido", "alias": "failure_step", "column": "failure_step", "color": null, "aggregationFunction": null },
+          { "label": "Motivo", "alias": "failure_reason", "column": "failure_reason", "color": null, "aggregationFunction": null },
+          { "label": "Commit", "alias": "short_commit", "column": "short_commit", "color": null, "aggregationFunction": null }
+        ],
+        "y": [],
+        "filter": []
+      },
+      "config": {
+        "title": "Detalle de pipelines fallidos",
+        "description": "Pasos que fallaron y motivo capturado desde Playwright o el despliegue.",
+        "show_legends": false,
+        "legends_position": "bottom"
+      },
+      "query": "SELECT \"_timestamp\", \"run_number\", \"stage\", \"failure_step\", \"failure_reason\", \"short_commit\" FROM \"pipeline_events\" WHERE \"status\" = 'failure' ORDER BY \"_timestamp\" DESC LIMIT 100",
       "queryType": "sql",
       "customQuery": true
     }
@@ -114,6 +143,7 @@
     { "x": 0, "y": 0, "w": 6, "h": 10, "i": 0, "panelId": "pipeline_timeline", "static": false },
     { "x": 6, "y": 0, "w": 6, "h": 10, "i": 1, "panelId": "pipeline_by_stage", "static": false },
     { "x": 0, "y": 10, "w": 6, "h": 10, "i": 2, "panelId": "pipeline_by_status", "static": false },
-    { "x": 0, "y": 20, "w": 12, "h": 14, "i": 3, "panelId": "pipeline_event_log", "static": false }
+    { "x": 0, "y": 20, "w": 12, "h": 14, "i": 3, "panelId": "pipeline_event_log", "static": false },
+    { "x": 0, "y": 34, "w": 12, "h": 12, "i": 4, "panelId": "pipeline_failure_log", "static": false }
   ]
 }

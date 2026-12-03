@@ -1,0 +1,90 @@
+{
+  "version": 1,
+  "dashboardId": "",
+  "title": "Recursos del servidor EC2",
+  "description": "Uso del CPU y memoria RAM del host EC2 donde se ejecuta el CRUD.",
+  "role": "",
+  "owner": "",
+  "panels": [
+    {
+      "id": "ec2_cpu_usage",
+      "type": "line",
+      "fields": {
+        "stream": "ec2_metrics",
+        "stream_type": "logs",
+        "x": [
+          { "label": "Tiempo", "alias": "x", "column": "x", "color": null, "aggregationFunction": null }
+        ],
+        "y": [
+          { "label": "CPU (%)", "alias": "y", "column": "y", "color": null, "aggregationFunction": null }
+        ],
+        "filter": []
+      },
+      "config": {
+        "title": "Uso de CPU del EC2 (%)",
+        "description": "Porcentaje de CPU utilizado por el host, medido cada 30 segundos.",
+        "show_legends": false,
+        "legends_position": "bottom"
+      },
+      "query": "SELECT histogram(\"_timestamp\") AS \"x\", AVG(\"cpu_percent\") AS \"y\" FROM \"ec2_metrics\" GROUP BY \"x\" ORDER BY \"x\"",
+      "queryType": "sql",
+      "customQuery": true
+    },
+    {
+      "id": "ec2_memory_usage",
+      "type": "line",
+      "fields": {
+        "stream": "ec2_metrics",
+        "stream_type": "logs",
+        "x": [
+          { "label": "Tiempo", "alias": "x", "column": "x", "color": null, "aggregationFunction": null }
+        ],
+        "y": [
+          { "label": "RAM (%)", "alias": "y", "column": "y", "color": null, "aggregationFunction": null }
+        ],
+        "filter": []
+      },
+      "config": {
+        "title": "Memoria RAM utilizada (%)",
+        "description": "Porcentaje de RAM del host en uso, medido cada 30 segundos.",
+        "show_legends": false,
+        "legends_position": "bottom"
+      },
+      "query": "SELECT histogram(\"_timestamp\") AS \"x\", AVG(\"memory_percent\") AS \"y\" FROM \"ec2_metrics\" GROUP BY \"x\" ORDER BY \"x\"",
+      "queryType": "sql",
+      "customQuery": true
+    },
+    {
+      "id": "ec2_resource_log",
+      "type": "table",
+      "fields": {
+        "stream": "ec2_metrics",
+        "stream_type": "logs",
+        "x": [
+          { "label": "Fecha", "alias": "_timestamp", "column": "_timestamp", "color": null, "aggregationFunction": null },
+          { "label": "Host", "alias": "host", "column": "host", "color": null, "aggregationFunction": null },
+          { "label": "CPU (%)", "alias": "cpu_percent", "column": "cpu_percent", "color": null, "aggregationFunction": null },
+          { "label": "RAM usada (%)", "alias": "memory_percent", "column": "memory_percent", "color": null, "aggregationFunction": null },
+          { "label": "RAM usada (bytes)", "alias": "memory_used_bytes", "column": "memory_used_bytes", "color": null, "aggregationFunction": null },
+          { "label": "RAM total (bytes)", "alias": "memory_total_bytes", "column": "memory_total_bytes", "color": null, "aggregationFunction": null }
+        ],
+        "y": [],
+        "filter": []
+      },
+      "config": {
+        "title": "Muestras recientes de CPU y RAM",
+        "description": "Una muestra del host EC2 cada 30 segundos.",
+        "show_legends": false,
+        "legends_position": "bottom"
+      },
+      "query": "SELECT \"_timestamp\", \"host\", \"cpu_percent\", \"memory_percent\", \"memory_used_bytes\", \"memory_total_bytes\" FROM \"ec2_metrics\" ORDER BY \"_timestamp\" DESC LIMIT 100",
+      "queryType": "sql",
+      "customQuery": true
+    }
+  ],
+  "layouts": [
+    { "x": 0, "y": 0, "w": 6, "h": 10, "i": 0, "panelId": "ec2_cpu_usage", "static": false },
+    { "x": 6, "y": 0, "w": 6, "h": 10, "i": 1, "panelId": "ec2_memory_usage", "static": false },
+    { "x": 0, "y": 10, "w": 12, "h": 14, "i": 2, "panelId": "ec2_resource_log", "static": false }
+  ]
+}

@@ -23,9 +23,15 @@ Para habilitar la observabilidad en GitHub Actions, configura estos **repository
 Si faltan los secretos de OpenObserve, las pruebas y el despliegue siguen, pero no se envían
 eventos ni se crean/actualizan los dashboards.
 
-Después de un despliegue, Actions crea o actualiza los dashboards **Commits y pipelines CI/CD**
-y **Peticiones HTTP de usuarios** en la carpeta `default`. Los eventos se guardan en los streams
-`pipeline_events` y `http_requests`.
+Después de un despliegue, Actions crea o actualiza los dashboards **Commits y pipelines CI/CD**,
+**Peticiones HTTP de usuarios** y **Recursos del servidor EC2** en la carpeta `default`. Los
+eventos se guardan en los streams `pipeline_events`, `http_requests` y `ec2_metrics`.
+
+El dashboard **Recursos del servidor EC2** recibe muestras del CPU y la memoria RAM
+del host donde corre el CRUD cada 30 segundos; sus registros se guardan en `ec2_metrics`.
+El dashboard de pipelines también guarda el paso que falló y el motivo capturado de
+Playwright o del despliegue. En errores de conexión SSH, revisa el log de esa etapa
+en GitHub Actions para obtener el detalle disponible.
 
 Rota las credenciales de OpenObserve que se hayan expuesto anteriormente en el repositorio y
 guarda la nueva credencial únicamente como secreto; eliminarla del código actual no la borra del

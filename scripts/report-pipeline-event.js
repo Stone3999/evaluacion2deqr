@@ -3,6 +3,23 @@ const status = process.env.PIPELINE_STATUS;
 const observeUrl = process.env.OPENOBSERVE_URL?.replace(/\/+$/, '');
 const observeAuth = process.env.OPENOBSERVE_AUTH;
 
+function getFailureReason() {
+  if (status !== 'failure') return null;
+
+  const suppliedReason = process.env.PIPELINE_FAILURE_REASON?.trim();
+  if (stage === 'deploy' && suppliedReason) {
+    const marker = suppliedReason
+      .split(/\r?\n/)
+      .map((line) => line.trim())
+      .find((line) => line.startsWith('FAILURE_REASON:'));
+    if (marker) return marker.slice('FAILURE_REASON:'.length).trim().slice(0, 1500);
+    return suppliedReason.replace(/\s+/g, ' ').slice(0, 1500);
+  }
+
+  if (suppliedReason) return suppliedReason.replace(/\s+/g, ' ').slice(0, 1500);
+  return `${stage} stage failed before a detailed reason was captured; inspect the GitHub Actions logs.`;
+}
+
 async function report() {
   if (!stage || !status) {
     throw new Error('PIPELINE_STAGE and PIPELINE_STATUS are required');
@@ -25,6 +42,8 @@ async function report() {
     run_number: Number(process.env.GITHUB_RUN_NUMBER),
     stage,
     status,
+    failure_step: status === 'failure' ? process.env.PIPELINE_FAILURE_STEP || stage : null,
+    failure_reason: getFailureReason(),
     commit: process.env.GITHUB_SHA,
     short_commit: process.env.GITHUB_SHA?.slice(0, 7),
     commit_message: process.env.COMMIT_MESSAGE || '',

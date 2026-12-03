@@ -8,3 +8,17 @@ services:
     environment:
       OPENOBSERVE_URL: ${OPENOBSERVE_URL:-}
       OPENOBSERVE_AUTH: ${OPENOBSERVE_AUTH:-}
+  ec2-metrics:
+    image: python:3.12-alpine
+    profiles: ["ec2-metrics"]
+    init: true
+    restart: unless-stopped
+    command: ["python", "-u", "/opt/collect_ec2_metrics.py"]
+    environment:
+      OPENOBSERVE_URL: ${OPENOBSERVE_URL:-}
+      OPENOBSERVE_AUTH: ${OPENOBSERVE_AUTH:-}
+      EC2_HOST_NAME: ${EC2_HOST_NAME:-crud-ec2}
+      HOST_PROC: /host/proc
+    volumes:
+      - /proc:/host/proc:ro
+      - ./scripts/collect-ec2-metrics.py:/opt/collect_ec2_metrics.py:ro
