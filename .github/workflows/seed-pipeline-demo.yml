@@ -1,0 +1,23 @@
+name: Seed synthetic pipeline history
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+    paths:
+      - '.github/workflows/seed-pipeline-demo.yml'
+      - 'scripts/seed-pipeline-demo.js'
+      - 'dashboards/pipeline-runs.json'
+
+jobs:
+  seed-demo-events:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Send synthetic pipeline events
+        env:
+          OPENOBSERVE_URL: ${{ secrets.OPENOBSERVE_URL }}
+          OPENOBSERVE_AUTH: ${{ secrets.OPENOBSERVE_AUTH }}
+        run: node scripts/seed-pipeline-demo.js

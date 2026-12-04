@@ -96,6 +96,7 @@
           { "label": "Estado", "alias": "status", "column": "status", "color": null, "aggregationFunction": null },
           { "label": "Paso fallido", "alias": "failure_step", "column": "failure_step", "color": null, "aggregationFunction": null },
           { "label": "Motivo del fallo", "alias": "failure_reason", "column": "failure_reason", "color": null, "aggregationFunction": null },
+          { "label": "Sintético", "alias": "synthetic", "column": "synthetic", "color": null, "aggregationFunction": null },
           { "label": "Duración (s)", "alias": "duration_seconds", "column": "duration_seconds", "color": null, "aggregationFunction": null }
         ],
         "y": [],
@@ -107,7 +108,7 @@
         "show_legends": false,
         "legends_position": "bottom"
       },
-      "query": "SELECT \"_timestamp\", \"run_number\", \"short_commit\", \"commit\", \"commit_message\", \"branch\", \"author\", \"stage\", \"status\", \"failure_step\", \"failure_reason\", \"duration_seconds\" FROM \"pipeline_events\" ORDER BY \"_timestamp\" DESC LIMIT 100",
+      "query": "SELECT \"_timestamp\", \"run_number\", \"short_commit\", \"commit\", \"commit_message\", \"branch\", \"author\", \"stage\", \"status\", \"failure_step\", \"failure_reason\", \"synthetic\", \"duration_seconds\" FROM \"pipeline_events\" ORDER BY \"_timestamp\" DESC LIMIT 100",
       "queryType": "sql",
       "customQuery": true
     },
@@ -123,7 +124,8 @@
           { "label": "Etapa", "alias": "stage", "column": "stage", "color": null, "aggregationFunction": null },
           { "label": "Paso fallido", "alias": "failure_step", "column": "failure_step", "color": null, "aggregationFunction": null },
           { "label": "Motivo", "alias": "failure_reason", "column": "failure_reason", "color": null, "aggregationFunction": null },
-          { "label": "Commit", "alias": "short_commit", "column": "short_commit", "color": null, "aggregationFunction": null }
+          { "label": "Commit", "alias": "short_commit", "column": "short_commit", "color": null, "aggregationFunction": null },
+          { "label": "Sintético", "alias": "synthetic", "column": "synthetic", "color": null, "aggregationFunction": null }
         ],
         "y": [],
         "filter": []
@@ -134,7 +136,7 @@
         "show_legends": false,
         "legends_position": "bottom"
       },
-      "query": "SELECT \"_timestamp\", \"run_number\", \"stage\", \"failure_step\", \"failure_reason\", \"short_commit\" FROM \"pipeline_events\" WHERE \"status\" = 'failure' ORDER BY \"_timestamp\" DESC LIMIT 100",
+      "query": "SELECT \"_timestamp\", \"run_number\", \"stage\", \"failure_step\", \"failure_reason\", \"short_commit\", \"synthetic\" FROM \"pipeline_events\" WHERE \"status\" = 'failure' ORDER BY \"_timestamp\" DESC LIMIT 100",
       "queryType": "sql",
       "customQuery": true
     }

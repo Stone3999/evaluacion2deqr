@@ -44,6 +44,7 @@ async function report() {
     status,
     failure_step: status === 'failure' ? process.env.PIPELINE_FAILURE_STEP || stage : null,
     failure_reason: getFailureReason(),
+    synthetic: false,
     commit: process.env.GITHUB_SHA,
     short_commit: process.env.GITHUB_SHA?.slice(0, 7),
     commit_message: process.env.COMMIT_MESSAGE || '',
