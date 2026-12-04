@@ -8,6 +8,7 @@ on:
       - '.github/workflows/seed-pipeline-demo.yml'
       - 'scripts/seed-pipeline-demo.js'
       - 'dashboards/pipeline-runs.json'
+      - 'dashboards/ec2-resources.json'
 
 jobs:
   seed-demo-events:
@@ -16,7 +17,7 @@ jobs:
       - name: Checkout repo
         uses: actions/checkout@v4
 
-      - name: Send synthetic pipeline events
+      - name: Send synthetic pipeline and EC2 metric events
         env:
           OPENOBSERVE_URL: ${{ secrets.OPENOBSERVE_URL }}
           OPENOBSERVE_AUTH: ${{ secrets.OPENOBSERVE_AUTH }}

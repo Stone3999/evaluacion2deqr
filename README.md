@@ -33,10 +33,11 @@ El dashboard de pipelines también guarda el paso que falló y los errores espec
 de Playwright. Para fallos del despliegue, muestra un resumen; los mensajes exactos y
 los logs del contenedor están en el paso SSH del workflow de GitHub Actions.
 
-Para poblar el dashboard con 24 registros claramente marcados como sintéticos,
-ejecuta manualmente **Seed synthetic pipeline history** desde Actions. Sus fechas
-se distribuyen durante las últimas 23 horas y esta ejecución de demostración no
-despliega la aplicación.
+Para poblar los dashboards con 100 registros sintéticos de pipeline y 100 muestras
+de CPU/RAM, ejecuta **Seed synthetic pipeline history** desde Actions. Sus fechas
+se distribuyen durante las últimas 23 horas. Las métricas de ejemplo van al stream
+separado `ec2_metrics_demo`; no se mezclan con las mediciones reales de `ec2_metrics`.
+Esta ejecución de demostración no despliega la aplicación.
 
 Rota las credenciales de OpenObserve que se hayan expuesto anteriormente en el repositorio y
 guarda la nueva credencial únicamente como secreto; eliminarla del código actual no la borra del
